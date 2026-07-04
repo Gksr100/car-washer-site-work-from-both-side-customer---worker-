@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام غسيل السيارات</title>
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #10b981;
+            --background: #000000;
+            --surface: #000000;
+            --text: #1e293b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: var(--surface);
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+
+        .booking-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            background: #000000;
+            border-radius: 12px;
+            border: 1px solid #320ae2;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        select, button {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            grid-column: span 2;
+            margin-top: 10px;
+        }
+
+        button:hover { background-color: var(--primary-hover); }
+
+        /* محاكاةالزحمة */
+        .traffic-dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .traffic-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .traffic-label {
+            font-size: 0.8rem;
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        /* محاكاة السيارات */
+        .animation-track {
+            width: 100%;
+            height: 200px;
+            background: #cbd5e1;
+            border-radius: 14px;
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+            border: 4px solid #94a3b8;
+        }
+
+        .wash-bay {
+            position: absolute;
+            left: 45%;
+            width: 20%;
+            height: 100%;
+            background: rgba(37, 99, 235, 0.08);
+            border-left: 4px dashed var(--primary);
+            border-right: 4px dashed var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--primary);
+            z-index: 2;
+        }
+
+        /* انميشنز */
+        .bubbles {
+            position: absolute; width: 20%; left: 45%; height: 100%; display: none;
+            background: radial-gradient(circle, #fff 15%, transparent 16%); background-size: 24px 24px;
+            animation: cleanSparks 0.4s infinite linear; z-index: 3;
+        }
+
+        @keyframes cleanSparks { 0% { background-position: 0 0; } 100% { background-position: 0 -24px; } }
+
+        /* --- طريقة تحريك السيارة --- */
+        .car {
+            position: absolute;
+            bottom: 35px;
+            transition: left 1.2s cubic-bezier(0.25, 1, 0.5, 1), background 1s ease, bottom 1s ease;
+            z-index: 4;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+        }
+
+        /* لو كيشن البيس */
+        .wheel { position: absolute; bottom: -6px; width: 20px; height: 20px; background: #1e293b; border-radius: 50%; border: 2px solid #64748b; }
+
+        /* اوامر السيارات الصغيرة */
+        .car.sedan { width: 85px; height: 38px; border-radius: 12px 22px 6px 6px; }
+        .car.sedan::before { content: ''; position: absolute; top: 5px; right: 15px; width: 26px; height: 14px; background: #38bdf8; border-radius: 5px 10px 0 0; }
+        .car.sedan .wheel.front { right: 12px; } .car.sedan .wheel.back { left: 12px; }
+
+        /* اوامر السيارات الجيب */
+        .car.suv { width: 100px; height: 50px; border-radius: 10px 18px 6px 6px; }
+        .car.suv::before { content: ''; position: absolute; top: 7px; right: 12px; width: 30px; height: 18px; background: #38bdf8; border-radius: 4px 8px 0 0; }
+        .car.suv .wheel.front { right: 14px; bottom: -6px; } .car.suv .wheel.back { left: 14px; bottom: -6px; }
+
+        /* اوامر التريلات */
+        .car.truck { width: 130px; height: 55px; border-radius: 6px 14px 4px 4px; }
+        .car.truck::before { content: ''; position: absolute; top: 8px; right: 12px; width: 32px; height: 20px; background: #38bdf8; border-radius: 6px 6px 0 0; }
+        .car.truck::after { content: ''; position: absolute; top: 0; left: 0; width: 70px; height: 24px; background: #cbd5e1; border-bottom: 4px solid #64748b; }
+        .car.truck .wheel.front { right: 18px; bottom: -8px; width: 24px; height: 24px; } 
+        .car.truck .wheel.back { left: 20px; bottom: -8px; width: 24px; height: 24px; }
+
+        /* اوامر عامة للالوان الخ... */
+        .admin-panel { margin-top: 35px; padding: 20px; background: #f1f5f9; border-radius: 10px; border: 1px dashed var(--border); }
+        .btn-secondary { background-color: #475569; }
+        .btn-secondary:hover { background-color: #334155; }
+    </style>
+    
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css" />
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <h1>نظام غسيل السيارات</h1>
+
+    <div class="booking-form">
+        <div class="form-group">
+            <label for="carType">نوع السيارة</label>
+            <select id="carType">
+                <option value="sedan">صغيرة</option>
+                <option value="suv">جيب</option>
+                <option value="truck">شاحنة</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="washType">نوع الغسيل</label>
+            <select id="washType">
+                <option value="Normal">غسيل عادي (15 دقيقة)</option>
+                <option value="Steam">غسيل بخار (25 دقيقة)</option>
+                <option value="Polishing">غسيل عميق (45 دقيقة)</option>
+            </select>
+        </div>
+        <button id="bookBtn" py-click="spawn_car">للحجز اضغط هنا</button>
+    </div>
+
+    <div class="traffic-dashboard">
+        <div class="traffic-card">
+            <div class="traffic-value" id="val-total-queue">0</div>
+            <div class="traffic-label">السيارات بالانتظار</div>
+        </div>
+        <div class="traffic-card">
+            <div class="traffic-value" id="val-time-wait">0 </div>
+            <div class="traffic-label">وقت الانتظار</div>
+        </div>
+        <div class="traffic-card">
+            <div class="traffic-value" id="val-active-status">بالانتظار</div>
+            <div class="traffic-label">حالة الغسيل</div>
+        </div>
+    </div>
+
+    <div class="animation-track" id="trackCanvas">
+        <div class="wash-bay">قيد الغسيل</div>
+        <div class="bubbles" id="bubbleEffect"></div>
+        </div>
+
+    <div class="admin-panel">
+        <h3></h3>
+      
+        <button class="btn-secondary" py-click="process_queue_step">التالي ➡️</button>
+    </div>
+</div>
+<script type="py">
+    from pyscript import document
+
+    # List architecture to hold active order structures concurrently
+    # Each order element dictionary maps direct references to its HTML element sprite
+    active_queue = []
+    order_id_counter = 0
+
+    def get_car_color(car_type):
+        """Returns specific colors so cars look visually distinct in traffic."""
+        colors = {
+            "sedan": "#ef4444",   # Red
+            "suv": "#8b5cf6",     # Purple
+            "truck": "#f59e0b"    # Amber orange
+        }
+        return colors.get(car_type, "#ef4444")
+
+    def spawn_car(event):
+        """Creates a brand new car object dynamically and adds it to the back of the queue line."""
+        global order_id_counter, active_queue
+        
+        order_id_counter += 1
+        car_type = document.getElementById("carType").value
+        wash_type = document.getElementById("washType").value
+        
+        # 1. Create the structural HTML elements for the new vehicle sprite container
+        car_div = document.createElement("div")
+        car_div.id = f"car-id-{order_id_counter}"
+        car_div.className = f"car {car_type}"
+        car_div.style.background = get_car_color(car_type)
+        car_div.style.left = "-150px" # Spawn completely out-of-bounds left side origin
+        
+        # Add wheel nodes inside it
+        w1 = document.createElement("div")
+        w1.className = "wheel front"
+        w2 = document.createElement("div")
+        w2.className = "wheel back"
+        car_div.appendChild(w1)
+        car_div.appendChild(w2)
+        
+        # Append directly onto layout track area
+        document.getElementById("trackCanvas").appendChild(car_div)
+        
+        # 2. Add item metadata to global tracking list arrays
+        new_order = {
+            "id": order_id_counter,
+            "car_type": car_type,
+            "wash_type": wash_type,
+            "status": "Waiting",
+            "dom_element": car_div
+        }
+        active_queue.append(new_order)
+        
+        # Refresh positions immediately
+        recalculate_positions()
+
+    def recalculate_positions():
+        """Calculates precise screen coordinates so vehicles stack up correctly behind each other."""
+        waiting_index = 0
+        total_wait_time = 0
+        wash_durations = {"Normal": 15, "Steam": 25, "Polishing": 45}
+        
+        bay_occupied = False
+        
+        for order in active_queue:
+            status = order["status"]
+            car_element = order["dom_element"]
+            
+            if status == "Waiting":
+                # Stacks traffic sequentially behind the entry point line of the Wash Bay
+                # First waiting vehicle stops right at the door (left = 32%). Next vehicles stay further back.
+                spacing = 14 if order["car_type"] == "truck" else 11
+                target_left = 32 - (waiting_index * spacing)
+                car_element.style.left = f"{target_left}%"
+                
+                # Calculate aggregated waiting time metrics
+                total_wait_time += wash_durations.get(order["wash_type"], 15)
+                waiting_index += 1
+                
+            elif status == "Washing":
+                car_element.style.left = "44%"
+                bay_occupied = True
+                
+            elif status == "Ready":
+                car_element.style.left = "72%"
+                car_element.style.background = "#10b981" # Green shine color
+                
+            elif status == "Departed":
+                car_element.style.left = "115%" # Speeds out of frame
+
+        # Update dynamic screen UI labels
+        document.getElementById("val-total-queue").innerText = str(len([o for o in active_queue if o["status"] != "Departed"]))
+        document.getElementById("val-time-wait").innerText = f"{total_wait_time} mins"
+        
+        bubbles = document.getElementById("bubbleEffect")
+        status_lbl = document.getElementById("val-active-status")
+        
+        if bay_occupied:
+            bubbles.style.display = "block"
+            status_lbl.innerText = "جاري التنظيف"
+            status_lbl.style.color = "#2563eb"
+        else:
+            bubbles.style.display = "none"
+            status_lbl.innerText = "مستعد لستقبال السيارات"
+            status_lbl.style.color = "#64748b"
+
+    def process_queue_step(event):
+        """Moves the state machine line along like a production conveyor belt."""
+        global active_queue
+        if not active_queue:
+            return
+            
+        # 1. First, check if there is a car currently washing. If so, make it completed ("Ready")
+        for order in active_queue:
+            if order["status"] == "Washing":
+                order["status"] = "Ready"
+                recalculate_positions()
+                return
+                
+        # 2. Second, check if there is a car that is "Ready" to make space for incoming line traffic
+        for order in active_queue:
+            if order["status"] == "Ready":
+                order["status"] = "Departed"
+                recalculate_positions()
+                return
+
+        # 3. Third, if the wash bay is clear, pull the front-most waiting vehicle inside!
+        for order in active_queue:
+            if order["status"] == "Waiting":
+                order["status"] = "Washing"
+                recalculate_positions()
+                return
+                
+        # Cleanup departed DOM items out of tracking list arrays entirely to save memory performance
+        active_queue = [o for o in active_queue if o["status"] != "Departed"]
+        recalculate_positions()
+</script>
+
+</body>
+</html>
